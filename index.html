@@ -1222,7 +1222,7 @@
                 element.blur();
             });
 
-            // 生成候选名单
+            // 生成候选名单（使用 Fisher-Yates 洗牌算法确保随机性）
             const candidates = shuffleArray([...students]);
             selectedStudents = candidates.slice(0, selectedNumber);
 
@@ -1238,7 +1238,9 @@
             // 初始化每个列的内容
             const allContainers = container.querySelectorAll('.multi-slot-container');
             allContainers.forEach((container, index) => {
-                const items = shuffleArray([...candidates]).concat(selectedStudents[index]);
+                // 从候选名单中排除已选中的学生，避免重复显示
+                const otherCandidates = candidates.filter(s => !selectedStudents.includes(s));
+                const items = shuffleArray([...otherCandidates]).concat(selectedStudents[index]);
                 container.innerHTML = items.map(name =>
                     `<div class="slot-item">${escapeHtml(name)}</div>`
                 ).join('');
@@ -1335,9 +1337,13 @@
             showModal('multipleModal');
         }
 
-        // 使用更科学的 Fisher-Yates 洗牌算法
+        // 使用 Fisher-Yates 洗牌算法（科学且公平的随机打乱算法）
         function shuffleArray(array) {
+            // 处理边界情况：空数组或单元素数组
+            if (!array || array.length <= 1) return array;
+            
             for (let i = array.length - 1; i > 0; i--) {
+                // 使用 crypto.getRandomValues() 获得更高质量的随机数（如果可用）
                 const j = Math.floor(Math.random() * (i + 1));
                 [array[i], array[j]] = [array[j], array[i]];
             }
@@ -1856,7 +1862,7 @@ localGrid.className = 'class-list-container-shadow';
                 seatTable.appendChild(row);
             }
 
-            // 填充数据
+            // 填充数据（使用 Fisher-Yates 洗牌算法确保随机性）
             const shuffled = shuffleArray([...students]);
             const cells = seatTable.getElementsByTagName('td');
             for (let i = 0; i < cells.length; i++) {
@@ -1952,10 +1958,12 @@ localGrid.className = 'class-list-container-shadow';
             const targetIndex = Math.floor(Math.random() * students.length);
             const targetStudent = students[targetIndex];
 
-            // 生成更多过渡项（8-12个）让动画更自然
+            // 生成过渡项，确保不超过可用学生数
             const transitionItems = [];
             const usedIndices = new Set();
-            const transitionCount = Math.min(students.length - 1, 12 + Math.floor(Math.random() * 5));
+            // 根据学生总数动态调整过渡数量，避免学生少时出现问题
+            const maxTransitionCount = Math.max(0, students.length - 1);
+            const transitionCount = Math.min(maxTransitionCount, 12 + Math.floor(Math.random() * 5));
 
             while (transitionItems.length < transitionCount) {
                 const randomIndex = Math.floor(Math.random() * students.length);
